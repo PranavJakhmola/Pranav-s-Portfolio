@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pranav's Portfolio</title>
+
+  <!-- Bootstrap + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --brand: rgb(52 58 203);
+      --bg: #ffffff;
+      --text: #1f2630;
+      --muted: #6b7280;
+      --card: #fff;
+      --border: rgba(52,58,203,.3);
+      scroll-behavior: smooth;
+    }
+    html.dark{
+      --bg: #0e1116;
+      --text: #e6e7eb;
+      --muted: #9aa3b2;
+      --card: #121722;
+      --border: rgba(255,255,255,.12);
+    }
+
+    body{
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    .navbar{
+      backdrop-filter: saturate(140%) blur(8px);
+      background: color-mix(in oklch, var(--bg) 70%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-link{ font-weight:600 }
+    .nav-link.active{ color: var(--brand)!important }
+
+    .hero{
+      background: linear-gradient(180deg, var(--brand) 0%, color-mix(in oklch, var(--brand), var(--bg)) 65%, var(--bg) 100%);
+      color:#fff; text-align:center; padding: 120px 0 40px; position:relative; overflow: clip;
+    }
+    .hero h1{ font-size: clamp(2.2rem, 6vw, 3.5rem); letter-spacing:-.02em; }
+    .type{ font-size: clamp(1.1rem, 2.6vw, 1.4rem); opacity:.95; min-height:1.8em; white-space: nowrap; }
+    .hero .cta{ margin-top:22px; gap:12px; }
+
+    .section{ padding: 80px 0 }
+    .section h2{ text-align:center; margin-bottom: 28px; color: var(--brand); letter-spacing:.2px; }
+    .lead{ color: var(--muted); max-width: 820px; margin: 0 auto 22px; text-align:center; }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      cursor: pointer;
+    }
+    .card:hover{
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(0,0,0,.08);
+      border-color: var(--brand);
+    }
+    .card-title{ color: var(--brand); }
+
+    .filters{ display:flex; gap:10px; justify-content:center; margin-bottom:20px; flex-wrap:wrap; }
+    .chip{
+      border:1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding:8px 14px;
+      border-radius:999px;
+      font-weight:600;
+      font-size:.95rem;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .chip.active, .chip:hover{ border-color: var(--brand); color:#fff; background: var(--brand); }
+
+    .reveal{ opacity:0; transform: translateY(12px); transition: all .6s cubic-bezier(.2,.8,.2,1) }
+    .reveal.in{ opacity:1; transform:none }
+
+    .spline-wrap{
+      max-width: 980px; margin: 10px auto 0; aspect-ratio: 16/9; border-radius: 16px;
+      overflow: clip; border: 1px solid rgba(255,255,255,.35);
+    }
+    .spline-wrap spline-viewer { width:100%; height:100% }
+
+    .form-control, .form-select{
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .form-control:focus{ border-color: var(--brand); box-shadow: 0 0 0 .25rem color-mix(in oklch, var(--brand), transparent 80%) }
+
+    .prose h1, .prose h2, .prose h3{ color: var(--brand); }
+    .prose pre{ background: #0a0d14; color:#e6e7eb; padding:14px; border-radius:10px; overflow:auto; }
+
+    footer{ background: var(--brand); color:#fff; text-align:center; padding:24px 0; border-top: 1px solid var(--border); }
+    #toTop{ position: fixed; bottom: 20px; right: 20px; z-index: 30; opacity:0; transform: translateY(10px); transition: all .2s; }
+    #toTop.show{ opacity:1; transform:none }
+
+    @media (prefers-reduced-motion: reduce){
+      *{ animation: none !important; transition: none !important; scroll-behavior: auto !important }
+    }
+  
+/* Prevent casual saving (not bulletproof). Adds watermark overlay on IBM tab */
+.no-download { user-select: none; -webkit-user-drag: none; }
+.no-download .wm {
+  position:absolute; inset:0;
+  display:grid; place-items:center;
+  font-size:clamp(1.2rem, 3.2vw, 2rem);
+  font-weight:800; letter-spacing:.15em;
+  color:rgba(255,255,255,.15);
+  text-shadow: 0 0 22px rgba(0,0,0,.35);
+  transform: rotate(-18deg);
+  pointer-events:none;
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#top" aria-label="Go to top"><span class="text-primary">Pranav Jakhmola</span></a>
+
+      <div class="d-flex align-items-center gap-2 order-lg-2">
+        <button id="themeToggle" class="btn btn-outline-primary" aria-label="Toggle dark mode">
+          <i class="bi bi-moon-stars"></i>
+        </button>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+          <li class="nav-item"><a class="nav-link" href="#notes">Notes</a></li>
+          <li class="nav-item"><a class="nav-link" href="#certs">Certifications</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header id="top" class="hero">
+    <div class="container reveal">
+      <h1 class="mb-3">Hi, I'm Pranav Jakhmola</h1>
+      <p class="type" aria-live="polite"></p>
+      <div class="cta d-flex justify-content-center">
+        <a href="#projects" class="btn btn-light btn-lg"><i class="bi bi-lightning-charge"></i> See my work</a>
+        <a href="#contact" class="btn btn-outline-light btn-lg"><i class="bi bi-envelope"></i> Get in touch</a>
+      </div>
+    </div>
+
+    <div class="spline-wrap reveal" aria-label="Interactive 3D scene">
+      <spline-viewer url="https://prod.spline.design/XR98wH332dxEtYtJ/scene.splinecode"></spline-viewer>
+    </div>
+  </header>
+
+  <!-- ABOUT -->
+  <section id="about" class="section">
+    <div class="container">
+      <h2 class="reveal">About Me</h2>
+      <p class="lead reveal">
+       "Data is not just numbers, it’s a story waiting to be told."
+
+      
+       I’m Pranav Jakhmola, a data and AI enthusiast who thrives on transforming raw information into clear insights and intelligent solutions. My work spans data analysis, business intelligence, AI/ML development, Financial Planning and Analysis, where I bridge the gap between technical depth and business value.
+
+      From building AI-driven applications to crafting decision-ready dashboards, I focus on creating solutions that don’t just work, they make a difference.
+      </p>
+
+      <div class="row g-4 mt-1">
+        <div class="col-md-4 reveal">
+          <div class="card h-100 p-3">
+            <div class="d-flex align-items-center gap-3">
+              <i class="bi bi-speedometer2 fs-1 text-primary"></i>
+              <div>
+                <h5 class="mb-1">Performance first</h5>
+                <p class="mb-0 text-secondary">Lighthouse-friendly, network-aware, and responsive by default.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 reveal">
+          <div class="card h-100 p-3">
+            <div class="d-flex align-items-center gap-3">
+              <i class="bi bi-magic fs-1 text-primary"></i>
+              <div>
+                <h5 class="mb-1">Polished UX</h5>
+                <p class="mb-0 text-secondary">Microinteractions that guide without getting in the way.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 reveal">
+          <div class="card h-100 p-3">
+            <div class="d-flex align-items-center gap-3">
+              <i class="bi bi-braces fs-1 text-primary"></i>
+              <div>
+                <h5 class="mb-1">Readable code</h5>
+                <p class="mb-0 text-secondary">Modern tooling, accessible patterns, zero drama.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+                    <!-- Data Analytics -->
+            <div class="col-md-4 reveal">
+              <div class="card h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                  <i class="bi bi-bar-chart-line fs-1 text-primary"></i>
+                  <div>
+                    <h5 class="mb-1">Data Analytics</h5>
+                    <p class="mb-0 text-secondary">Python (Pandas, NumPy), R, SQL, Excel (Pivot, Power Query).</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Business Analytics -->
+            <div class="col-md-4 reveal">
+              <div class="card h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                  <i class="bi bi-clipboard-data fs-1 text-success"></i>
+                  <div>
+                    <h5 class="mb-1">Business Analytics</h5>
+                    <p class="mb-0 text-secondary">Power BI, Tableau, Business Objects, advanced Excel modeling.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Data Engineering -->
+            <div class="col-md-4 reveal">
+              <div class="card h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                  <i class="bi bi-hdd-network fs-1 text-warning"></i>
+                  <div>
+                    <h5 class="mb-1">Data Engineering</h5>
+                    <p class="mb-0 text-secondary">ETL pipelines, PySpark, Hadoop, Airflow, Azure Data Factory.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Data Science & AI -->
+            <div class="col-md-4 reveal">
+              <div class="card h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                  <i class="bi bi-cpu fs-1 text-danger"></i>
+                  <div>
+                    <h5 class="mb-1">Data Science & AI</h5>
+                    <p class="mb-0 text-secondary">Machine Learning, LangChain, HuggingFace, TensorFlow, PyTorch, OpenAI APIs.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Financial Tools -->
+            <div class="col-md-4 reveal">
+              <div class="card h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                  <i class="bi bi-cash-coin fs-1 text-info"></i>
+                  <div>
+                    <h5 class="mb-1">Financial Tools</h5>
+                    <p class="mb-0 text-secondary">SAP, Oracle Financials, QuickBooks, financial modeling in Excel.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ERP & CRM -->
+            <div class="col-md-4 reveal">
+              <div class="card h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                  <i class="bi bi-building fs-1 text-secondary"></i>
+                  <div>
+                    <h5 class="mb-1">ERP & CRM</h5>
+                    <p class="mb-0 text-secondary">SAP, Workday, PeopleSoft, Salesforce CRM, Microsoft Dynamics.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Data Visualization -->
+            <div class="col-md-4 reveal">
+              <div class="card h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                  <i class="bi bi-pie-chart fs-1 text-purple"></i>
+                  <div>
+                    <h5 class="mb-1">Data Visualization</h5>
+                    <p class="mb-0 text-secondary">Power BI, Tableau, Matplotlib, Seaborn, Plotly, D3.js.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div> 
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="section">
+    <div class="container">
+      <h2 class="reveal">My Projects</h2>
+      <p class="lead reveal">Filter by type and click a card to peek inside.</p>
+
+      <div class="filters reveal" role="tablist" aria-label="Project filters">
+        <button class="chip active" data-filter="all" role="tab" aria-selected="true">All</button>
+        <button class="chip" data-filter="web" role="tab">Web</button>
+        <button class="chip" data-filter="ml" role="tab">ML</button>
+        <button class="chip" data-filter="analytics" role="tab">Analytics</button>
+        <button class="chip" data-filter="case-study" role="tab">Case-Study</button>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-4 project reveal" data-tags="analytics">
+          <div class="card h-100" data-bs-toggle="modal" data-bs-target="#cmsModal" tabindex="0" role="button" aria-label="Open CMS Healthcare Data">
+            <div class="card-body">
+              <h5 class="card-title">CMS Healthcare Data</h5>
+              <p class="card-text text-secondary">Analysis and insights on healthcare datasets using Python and SQL.</p>
+              <span class="badge text-bg-primary">Analytics</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 project reveal" data-tags="ml">
+          <div class="card h-100" data-bs-toggle="modal" data-bs-target="#movieModal" tabindex="0" role="button" aria-label="Open Movie Recommendation System">
+            <div class="card-body">
+              <h5 class="card-title">Movie Recommendation System</h5>
+              <p class="card-text text-secondary">Collaborative filtering and content-based recommendation engine.</p>
+              <span class="badge text-bg-primary">ML</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 project reveal" data-tags="ml">
+          <div class="card h-100" data-bs-toggle="modal" data-bs-target="#drowsyModal" tabindex="0" role="button" aria-label="Open Drowsiness Detection">
+            <div class="card-body">
+              <h5 class="card-title">Drowsiness Detection</h5>
+              <p class="card-text text-secondary">Computer vision project detecting driver fatigue using OpenCV.</p>
+              <span class="badge text-bg-primary">ML</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 project reveal" data-tags="analytics">
+          <div class="card h-100" data-bs-toggle="modal" data-bs-target="#forbesModal" tabindex="0" role="button" aria-label="Open Forbes AI 50 Funding Analysis">
+            <div class="card-body">
+              <h5 class="card-title">Forbes AI 50 Funding Analysis</h5>
+              <p class="card-text text-secondary">EDA of Forbes AI 50 funding trends with clear visuals and takeaways.</p>
+              <span class="badge text-bg-primary">Analytics</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- NEW: Case studies card (CIS565 & IBM in one tabbed modal) -->
+        <div class="col-md-4 project reveal" data-tags="case-study">
+          <div class="card h-100" data-bs-toggle="modal" data-bs-target="#caseStudiesModal" tabindex="0" role="button" aria-label="Open Case Studies (CIS565 & IBM)">
+            <div class="card-body">
+              <h5 class="card-title">Case Studies (CIS565 & IBM)</h5>
+              <p class="card-text text-secondary">Two business/strategy analyses with embedded PDFs.</p>
+              <span class="badge text-bg-primary">Case-Study</span>
+            </div>
+          </div>
+        </div>
+        <!-- /NEW -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- NOTES / BLOG -->
+  <section id="notes" class="section">
+    <div class="container">
+      <h2 class="reveal">Notes</h2>
+      <p class="lead reveal">Short write-ups, experiments, and things I’m learning. Written in Markdown.</p>
+
+      <div class="row g-4" id="notesList" aria-live="polite"></div>
+
+      <!-- Reader -->
+      <div class="modal fade" id="noteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="noteTitle">Post</h5>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="copyLink">
+                <i class="bi bi-link-45deg"></i> Copy link
+              </button>
+              <button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body prose" id="noteBody"></div>
+            <div class="modal-footer">
+              <span class="text-secondary small" id="noteMeta"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CERTIFICATIONS -->
+  <section id="certs" class="section">
+    <div class="container">
+      <h2 class="reveal">Certifications</h2>
+      <p class="lead reveal">Tap a card to preview the PDF. Use the download button if your browser blocks embeds.</p>
+
+      <div class="filters reveal" role="tablist" aria-label="Certificate filters">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="data">Data</button>
+        <button class="chip" data-filter="cloud">Cloud</button>
+        <button class="chip" data-filter="analytics">Analytics</button>
+        <button class="chip" data-filter="management">Management</button>
+        <button class="chip" data-filter="transcript">Transcripts</button> 
+      </div>
+
+      <div class="row g-4" id="certGrid"></div>
+
+      <!-- PDF Modal -->
+      <div class="modal fade" id="pdfModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="pdfTitle">Certificate</h5>
+              <a id="pdfDownload" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener">
+                <i class="bi bi-download"></i> Download
+              </a>
+              <button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0" style="height:75vh;">
+              <iframe id="pdfFrame" title="PDF preview" style="width:100%;height:100%;border:0;"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section">
+    <div class="container">
+      <h2 class="reveal">Contact</h2>
+      <p class="lead reveal">Have an idea or role in mind? Send a quick note.</p>
+
+      <!-- Success state (hidden by default) -->
+      <div id="contactSuccess" class="alert alert-success d-none" role="status" aria-live="polite">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-check-circle fs-5"></i>
+          <div>
+            <strong>Thanks!</strong> Your message was sent. I’ll get back to you soon.
+          </div>
+        </div>
+      </div>
+
+      <form class="row g-3 reveal" id="contactForm" action="https://formspree.io/f/mkgzlbar" method="POST" novalidate>
+        <input type="hidden" name="_subject" value="New message from pranav.dev" />
+        <div class="col-md-6">
+          <label for="name" class="form-label">Name</label>
+          <input id="name" name="name" class="form-control" required>
+          <div class="invalid-feedback">Tell me who you are.</div>
+        </div>
+        <div class="col-md-6">
+          <label for="email" class="form-label">Email</label>
+          <input id="email" name="email" type="email" class="form-control" required>
+          <div class="invalid-feedback">Add a valid email.</div>
+        </div>
+        <div class="col-12">
+          <label for="message" class="form-label">Message</label>
+          <textarea id="message" name="message" rows="4" class="form-control" required></textarea>
+          <div class="invalid-feedback">A few words go a long way.</div>
+        </div>
+        <div class="col-12 d-flex gap-2">
+          <button class="btn btn-primary" type="submit">
+            <i class="bi bi-send"></i> Send
+          </button>
+          <span id="formStatus" class="align-self-center text-secondary" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p class="mb-0">&copy; <span id="year"></span> Pranav Jakhmola • Built with care.</p>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <button id="toTop" class="btn btn-primary rounded-circle" aria-label="Back to top">
+    <i class="bi bi-arrow-up"></i>
+  </button>
+
+  <!-- Project Modals -->
+
+  <div class="modal fade" id="cmsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">CMS Healthcare Data</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><p>Healthcare data analysis with SQL and Python. Includes cleaning, transformations, and insights.</p></div>
+      <div class="modal-footer"><a class="btn btn-outline-primary" href="https://github.com/PranavJakhmola/CMS-Healthcare-Data" target="_blank" rel="noopener">GitHub Repo</a></div>
+    </div></div>
+  </div>
+
+  <div class="modal fade" id="movieModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Movie Recommendation System</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><p>Built a movie recommender using collaborative filtering and content-based techniques in Python.</p></div>
+      <div class="modal-footer"><a class="btn btn-outline-primary" href="https://github.com/PranavJakhmola/Movie-Recommend-System" target="_blank" rel="noopener">GitHub Repo</a></div>
+    </div></div>
+  </div>
+
+  <div class="modal fade" id="drowsyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Drowsiness Detection</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><p>Computer vision project using OpenCV to detect drowsiness and issue alerts.</p></div>
+      <div class="modal-footer"><a class="btn btn-outline-primary" href="https://github.com/PranavJakhmola/Drowsiness-Detection" target="_blank" rel="noopener">GitHub Repo</a></div>
+    </div></div>
+  </div>
+
+  <div class="modal fade" id="forbesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Forbes AI 50 Funding Analysis</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><p>Analyzed Forbes AI 50 companies to identify funding trends and insights.</p></div>
+      <div class="modal-footer"><a class="btn btn-outline-primary" href="https://github.com/PranavJakhmola/Forbes-AI-50-funding-Analysis" target="_blank" rel="noopener">GitHub Repo</a></div>
+    </div></div>
+  </div>
+
+  <!-- NEW: Case Studies tabbed modal -->
+  <div class="modal fade" id="caseStudiesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Case Studies — CIS565 & IBM</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <ul class="nav nav-tabs" id="caseTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="cis565-tab" data-bs-toggle="tab" data-bs-target="#cis565" type="button" role="tab" aria-controls="cis565" aria-selected="true">CIS565 Case — IBM</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="ibm-tab" data-bs-toggle="tab" data-bs-target="#ibm" type="button" role="tab" aria-controls="ibm" aria-selected="false">IBM Steers Watson</button>
+            </li>
+          </ul>
+          <div class="tab-content pt-3">
+            <div class="tab-pane fade show active" id="cis565" role="tabpanel" aria-labelledby="cis565-tab">
+              <p class="text-secondary">Case analysis PDF embedded below. Use the download button if your browser blocks inline PDFs.</p>
+              <div class="d-flex gap-2 mb-2">
+                <a class="btn btn-outline-primary btn-sm" href="assets/certificates/CIS565-Case3-IBM-Team4.pdf" target="_blank" rel="noopener">
+                  <i class="bi bi-download"></i> Download
+                </a>
+              </div>
+              <div class="ratio ratio-16x9">
+                <iframe data-src="assets/certificates/CIS565-Case3-IBM-Team4.pdf" title="CIS565 Case — IBM" style="border:0;"></iframe>
+              </div>
+            </div>
+            \1<div class="position-relative no-download" id="ibmNoDlWrapper">
+              <div class="wm">CONFIDENTIAL • VIEW ONLY</div>
+              <div class="ratio ratio-16x9">
+                <iframe id="ibmViewer" title="IBM Steers Watson" style="border:0;" src="about:blank"></iframe>
+              </div>
+            </div>\2
+      </div>
+    </div>
+  </div>
+  <!-- /NEW -->
+
+  
+  <script>
+    // Optional: paste your Google Drive file ID for the IBM PDF here.
+    // Example link: https://drive.google.com/file/d/FILE_ID/view?usp=share_link
+    // Then, in Drive -> Share -> Settings, uncheck "Viewers and commenters can see the option to download, print, and copy".
+     window.IBM_DRIVE_FILE_ID = "1ZJl6pyBT5-h3HVCyMs7DchxYyQkKwyKW"; // <-- put your Drive file ID between the quotes
+  </script>
+
+  <!-- Spline Viewer -->
+  <script type="module" src="https://unpkg.com/@splinetool/viewer@1.10.48/build/spline-viewer.js"></script>
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Markdown renderer -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <script>
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Typewriter
+    const typeTarget = document.querySelector('.type');
+    const messages = [
+      "Welcome to my portfolio.",
+      "I turn ideas into fast, friendly interfaces.",
+      "Scroll to see what I’ve been building."
+    ];
+    let i = 0, j = 0, deleting = false;
+    (function type(){
+      const s = messages[i]; typeTarget.textContent = s.slice(0, j);
+      if(!deleting){ j++; if(j === s.length + 8) deleting = true; }
+      else { j--; if(j === 0){ deleting = false; i = (i + 1) % messages.length; } }
+      setTimeout(type, deleting ? 30 : 55);
+    })();
+
+    // Reveal on scroll
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold: 0.12});
+    document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+
+    // Active nav highlight
+    const sections = ['about','projects','notes','certs','contact'].map(id=>document.getElementById(id));
+    const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+    const spy = new IntersectionObserver((entries)=>{
+      const visible = entries.filter(e=>e.isIntersecting).sort((a,b)=> b.intersectionRatio - a.intersectionRatio)[0];
+      if(!visible) return;
+      const id = visible.target.id;
+      navLinks.forEach(a=> a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+    }, {rootMargin: "-40% 0px -55% 0px", threshold:[0,.25,.5,.75,1]});
+    sections.forEach(s=> spy.observe(s));
+
+    // Back to top
+    const toTop = document.getElementById('toTop');
+    window.addEventListener('scroll', ()=> window.scrollY > 500 ? toTop.classList.add('show') : toTop.classList.remove('show'));
+    toTop.addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
+
+    // Theme toggle + persistence
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const storedTheme = localStorage.getItem('theme');
+    if ((storedTheme === 'dark') || (!storedTheme && prefersDark)) document.documentElement.classList.add('dark');
+    const themeBtn = document.getElementById('themeToggle');
+    function setIcon(){
+      themeBtn.innerHTML = document.documentElement.classList.contains('dark')
+        ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
+    }
+    setIcon();
+    themeBtn.addEventListener('click', ()=>{
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      setIcon();
+    });
+
+    // Notes / Blog
+    const POSTS = [
+`---
+title: Shipping small things weekly
+date: 2025-07-01
+tags: productivity, craft
+---
+I stopped hoarding ideas and started shipping *tiny* slices.
+
+- pick a scope you can **finish** in 2–3 hours
+- write the README first
+- do less, but do it cleaner
+
+The compounding effect is wild.`,
+`---
+title: Web perf checklist I actually use
+date: 2025-06-12
+tags: web, performance
+---
+- critical CSS inlined under 8KB
+- defer non-critical JS
+- preconnect to fonts and APIs
+- image \`srcset\` + \`sizes\` everywhere
+- prefer CSS \`:has()\` to JS where possible`,
+`---
+title: Azure ML Studio – Titanic Experiments
+date: 2025-08-19
+tags: machine learning, azure, case study
+pdf: assets/notes/AzureML-Titanic-Experiments.pdf
+---
+### Data Preparation
+- Replaced null fields with **NaN** in Excel.
+- Dropped columns: *PassengerId*, *Name*, *Ticket*, *Fare*, and *Cabin*.
+  - PassengerId and Name unlikely to impact survival patterns.
+  - Ticket, Fare, and Cabin had too many missing values.
+
+### Exploratory Analysis
+- Reviewed dataset and missing data patterns.
+
+### Azure ML Studio Workflow
+- Built pipeline in Azure ML Studio for preprocessing and model training.
+
+### Results
+- Trained survival prediction model with cleaned features.
+- Next: improve imputation/feature engineering and compare models.`,
+`---
+title: Data Cleaning Essentials Every Analyst Should Know
+date: 2025-08-01
+tags: data, analytics, cleaning
+---
+### Why it matters
+80% of analysis time often goes into cleaning.
+
+### Common Steps
+- Handle **missing values** with imputation or removal.
+- Normalize categorical fields (consistent casing, trimmed strings).
+- Check outliers via boxplots or Z-scores.
+- Validate assumptions before modeling.
+
+### Tools
+- **SQL** for quick checks
+- **Pandas** for transforms
+- **Power Query** in Excel/Power BI for business users.`,
+`---
+title: Visual Storytelling with Dashboards
+date: 2025-08-05
+tags: analytics, visualization, storytelling
+---
+**Principles**
+1. Lead with KPIs.
+2. Consistent color meanings.
+3. Drill-downs instead of clutter.
+4. Annotate anomalies.
+
+**Example**
+Marketing dashboard: show **conversion rate** and **CPL** first; slice by **channel** and **region**.`,
+`---
+title: Writing User Stories That Don’t Confuse Developers
+date: 2025-08-07
+tags: business analysis, agile, requirements
+---
+**Template**: As a [user], I want [goal], so that [reason].
+
+**Example**
+_As a job seeker, I want to filter jobs by remote option so that I don’t waste time._
+
+**Tips**
+- Include **acceptance criteria**.
+- Avoid prescribing the solution in the story.
+- Tie back to measurable business value.`,
+`---
+title: Process Mapping in 3 Levels
+date: 2025-08-09
+tags: business analysis, workflow
+---
+1. **High-level context** (swimlanes).
+2. **Detailed steps** (flowchart of actions/decisions).
+3. **Exceptions** (what if something breaks).`,
+`---
+title: SQL Patterns I Use Every Week
+date: 2025-08-12
+tags: technical, sql, engineering
+---
+- **Window functions** for running totals, ranks, percentiles.
+- **CTEs** to break queries into readable steps.
+- **CASE** expressions for flexible logic.
+- Index awareness: add only when justified by workload.`,
+`---
+title: Version Control for Analysts
+date: 2025-08-14
+tags: technical, git, workflow
+---
+**Minimum habits**
+- One branch per change.
+- Small, descriptive commits.
+- Use .gitignore to avoid raw data in VCS.
+- README to explain workflow.`,
+`---
+title: Python for Data Preparation
+date: 2025-08-18
+tags: data, python, cleaning
+pdf: assets/notes/Python for Data Preparation.pdf
+---
+Quick reference of Python techniques for data prep: handling nulls, type casting, encoding categoricals,
+datetime parsing, outlier checks, and reproducible pipelines with functions + notebooks.`
+    ];
+    function parsePost(src){
+      const m = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+      if(!m) return { title:'Untitled', date:'', tags:'', body: src };
+      const meta = {};
+      m[1].split('\n').forEach(line=>{
+        const [k,...rest] = line.split(':'); if(!k) return;
+        meta[k.trim()] = rest.join(':').trim();
+      });
+      return { title: meta.title || 'Untitled', date: meta.date || '', tags: meta.tags || '', body: m[2], pdf: meta.pdf || '' };
+    }
+    const notesList = document.getElementById('notesList');
+    const noteModal = new bootstrap.Modal('#noteModal');
+    const noteTitle = document.getElementById('noteTitle');
+    const noteBody = document.getElementById('noteBody');
+    const noteMeta = document.getElementById('noteMeta');
+
+    const parsed = POSTS.map(parsePost).sort((a,b)=> (a.date < b.date) ? 1 : -1);
+    parsed.forEach((p, idx)=>{
+      const col = document.createElement('div');
+      col.className = 'col-md-4 reveal';
+      col.innerHTML = `
+        <div class="card h-100" tabindex="0" role="button" aria-label="Open ${p.title}">
+          <div class="card-body">
+            <h5 class="card-title">${p.title}</h5>
+            <p class="text-secondary small mb-2">${new Date(p.date).toLocaleDateString([], {year:'numeric', month:'short', day:'2-digit'})} • ${p.tags}</p>
+            <p class="card-text text-secondary">${p.body.split('\\n').find(Boolean)?.slice(0, 110) ?? ''}…</p>
+            <span class="badge text-bg-primary">Note</span>
+          </div>
+        </div>`;
+      col.querySelector('.card').addEventListener('click', ()=> openPost(idx));
+      col.querySelector('.card').addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); openPost(idx); }});
+      notesList.appendChild(col); io.observe(col);
+    });
+    function openPost(i){
+      const p = parsed[i];
+      noteTitle.textContent = p.title;
+      noteBody.innerHTML = marked.parse(p.body, { mangle: false, headerIds: true });
+      noteMeta.textContent = `${new Date(p.date).toLocaleDateString([], {year:'numeric', month:'short', day:'2-digit'})} • ${p.tags}`;
+
+      // PDF button + inline preview if available
+      let notePdfBtn = document.getElementById('notePdf');
+      if (!notePdfBtn) {
+        const header = document.querySelector('#noteModal .modal-header');
+        const btnWrap = document.createElement('div');
+        btnWrap.className = 'd-flex gap-2';
+        btnWrap.innerHTML = `<a id="notePdf" class="btn btn-sm btn-outline-primary d-none" target="_blank" rel="noopener"><i class="bi bi-filetype-pdf"></i> View PDF</a>`;
+        header.insertBefore(btnWrap, header.querySelector('#copyLink'));
+        notePdfBtn = btnWrap.querySelector('#notePdf');
+      }
+      if (p.pdf) {
+        notePdfBtn.classList.remove('d-none');
+        notePdfBtn.href = encodeURI(p.pdf);
+        const wrap = document.createElement('div');
+        wrap.className = 'mt-3';
+        wrap.innerHTML = `<div class="ratio ratio-16x9"><iframe src="${encodeURI(p.pdf)}" title="Note PDF preview" style="border:0;"></iframe></div>`;
+        noteBody.appendChild(wrap);
+      } else {
+        notePdfBtn.classList.add('d-none');
+        notePdfBtn.removeAttribute('href');
+      }
+
+      history.replaceState(null, '', `#note-${encodeURIComponent(p.title.toLowerCase().replaceAll(' ','-'))}`);
+      noteModal.show();
+    }
+    document.getElementById('copyLink').addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(location.href);
+        const b = document.getElementById('copyLink');
+        b.innerHTML = '<i class="bi bi-check2"></i> Copied';
+        setTimeout(()=> b.innerHTML = '<i class="bi bi-link-45deg"></i> Copy link', 1200);
+      }catch(e){}
+    });
+    window.addEventListener('load', ()=>{
+      const slug = location.hash.startsWith('#note-') ? decodeURIComponent(location.hash.slice(6)) : null;
+      if(!slug) return;
+      const idx = parsed.findIndex(p => p.title.toLowerCase().replaceAll(' ','-') === slug);
+      if(idx >= 0) openPost(idx);
+    });
+
+    // Certifications
+    const CERTS = [
+      {title:'Lean Six Sigma Foundations', date:'2025-08-18', tags:'management', url:'assets/certificates/CertificateOfCompletion_Lean Six Sigma Foundations (1).pdf'},
+      {title:'Advanced Power BI: DAX Language, Formulas, and Calculations', date:'2025-08-18', tags:'data, analytics', url:'assets/certificates/CertificateOfCompletion_Advanced Power BI DAX Language Formulas and Calculations.pdf'},
+      {title:'Kubernetes: Package Management with Helm', date:'2025-08-13', tags:'cloud', url:'assets/certificates/CertificateOfCompletion_Kubernetes Package Management with Helm (1).pdf'},
+      {title:'Advanced Google Analytics 4 (GA4)', date:'2025-08-12', tags:'analytics', url:'assets/certificates/CertificateOfCompletion_Advanced Google Analytics 4 GA4.pdf'},
+      {title:'Microsoft Azure AI Essentials: Workloads and ML on Azure', date:'2025-07-16', tags:'cloud, data', url:'assets/certificates/CertificateOfCompletion_Microsoft Azure AI Essentials Workloads and Machine Learning on Azure.pdf'},
+      {title:'Financial Modeling Foundations', date:'2025-07-23', tags:'data', url:'assets/certificates/CertificateOfCompletion_Financial Modeling Foundations (1).pdf'},
+      {title:'Succeeding as a First-Time Tech Manager', date:'2025-07-16', tags:'management', url:'assets/certificates/CertificateOfCompletion_Succeeding as a FirstTime Tech Manager.pdf'},
+      {title:'Official Transcript — B.E. Information Technology', date:'2024-01-29', tags:'transcript', url:'assets/certificates/PRANAV TRANSCRIPT.pdf'},
+     {title:'Masters Degree in Business Management Specialized in Information System Management', date:'2025-06-29', tags:'transcript', url:'assets/certificates/SSR_TSRPT.pdf'}
+
+    ];
+    const certGrid = document.getElementById('certGrid');
+    const pdfModal = new bootstrap.Modal('#pdfModal');
+    const pdfFrame = document.getElementById('pdfFrame');
+    const pdfTitle = document.getElementById('pdfTitle');
+    const pdfDownload = document.getElementById('pdfDownload');
+
+    CERTS.sort((a,b)=> a.date < b.date ? 1 : -1).forEach((c)=>{
+      const col = document.createElement('div');
+      col.className = 'col-md-4 cert-card reveal'; col.dataset.tags = c.tags;
+      col.innerHTML = `
+        <div class="card h-100" tabindex="0" role="button" aria-label="Open ${c.title}">
+          <div class="card-body">
+            <h5 class="card-title">${c.title}</h5>
+            <p class="text-secondary small mb-2">${new Date(c.date).toLocaleDateString([], {year:'numeric', month:'short', day:'2-digit'})} • ${c.tags}</p>
+            <p class="card-text text-secondary">Preview or download the certificate.</p>
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary btn-sm open-pdf"><i class="bi bi-eye"></i> Preview</button>
+              <a class="btn btn-outline-primary btn-sm" href="${encodeURI(c.url)}" target="_blank" rel="noopener"><i class="bi bi-download"></i> Download</a>
+            </div>
+          </div>
+        </div>`;
+      const open = col.querySelector('.open-pdf');
+      open.addEventListener('click', ()=> {
+        pdfTitle.textContent = c.title;
+        pdfFrame.src = encodeURI(c.url);
+        pdfDownload.href = encodeURI(c.url);
+        pdfModal.show();
+      });
+      col.querySelector('.card').addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); open.click(); }});
+      certGrid.appendChild(col); io.observe(col);
+    });
+
+    // Filters (projects + certs)
+    document.querySelectorAll('.filters .chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        const group = chip.parentElement;
+        group.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+        chip.classList.add('active');
+
+        const f = chip.dataset.filter;
+        const section = group.closest('.section');
+        section.querySelectorAll('.project, .cert-card').forEach(el=>{
+          const show = f === 'all' || (el.dataset.tags || '').includes(f);
+          el.style.display = show ? '' : 'none';
+        });
+      });
+    });
+  
+    // Extra hardening: disable right-click inside IBM view area (not a guarantee)
+    const ibmWrap = document.getElementById('ibmNoDlWrapper');
+    if (ibmWrap) {
+      ibmWrap.addEventListener('contextmenu', (e)=> e.preventDefault());
+      // Encode iframe src when case modal shows
+      const caseModalEl2 = document.getElementById('caseStudiesModal');
+      caseModalEl2?.addEventListener('shown.bs.modal', () => {
+        ibmWrap.querySelectorAll('iframe[data-src]').forEach((f)=>{
+          if (!f.src || f.src === 'about:blank') f.src = encodeURI(f.getAttribute('data-src'));
+        });
+      });
+    }
+
+  </script>
+
+  <script>
+    (function(){
+      const caseModalEl = document.getElementById('caseStudiesModal');
+      const ibmFrame = document.getElementById('ibmViewer');
+      const localPdfPath = 'assets/certificates/IBM Steers Watson.pdf';
+      const driveId = (window.IBM_DRIVE_FILE_ID || '').trim();
+
+      function setIbmSrc(){
+        if (!ibmFrame) return;
+        if (driveId) {
+          // Google Drive preview (respects your "disable download/print/copy" owner setting)
+          ibmFrame.src = 'https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/preview';
+        } else {
+          // Fallback to local PDF (not fully protected); URL-encode to handle spaces
+          ibmFrame.src = encodeURI(localPdfPath);
+        }
+      }
+
+      if (caseModalEl) {
+        caseModalEl.addEventListener('shown.bs.modal', () => {
+          const activeTab = document.querySelector('#caseTabs .nav-link.active');
+          if (activeTab && activeTab.id === 'ibm-tab') setIbmSrc();
+        });
+        // Also set when user switches to IBM tab
+        const ibmTabBtn = document.getElementById('ibm-tab');
+        ibmTabBtn?.addEventListener('shown.bs.tab', setIbmSrc);
+      } else {
+        // Fallback if modal isn't found (shouldn't happen)
+        setIbmSrc();
+      }
+
+      // Extra hardening: block right-click in the IBM wrapper
+      const ibmWrap = document.getElementById('ibmNoDlWrapper');
+      ibmWrap?.addEventListener('contextmenu', e => e.preventDefault());
+    })();
+  </script>
+
+</body>
+</html>
+
+  <script>
+    // Ensure case studies PDFs load with encoded URLs when the modal opens
+    const caseModalEl = document.getElementById('caseStudiesModal');
+    if (caseModalEl) {
+      caseModalEl.addEventListener('shown.bs.modal', () => {
+        caseModalEl.querySelectorAll('iframe[data-src]').forEach((f)=>{
+          if (!f.src || f.src === 'about:blank') {
+            f.src = encodeURI(f.getAttribute('data-src'));
+          }
+        });
+      });
+    }
+  </script>
